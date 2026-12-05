@@ -38,6 +38,10 @@ public:
 
     void set_event_day_color(const Gdk::RGBA& color);
 
+    void set_tooltips_enabled(bool enabled);
+    bool tooltips_enabled() const;
+
+
 private:
     void rebuild();
     void select_date(const std::string& date);
@@ -68,6 +72,9 @@ private:
     int year = 0;
     int month = 0;
     int day = 0;
+
+    bool tooltipsEnabled_ = true;
+
 
     Glib::RefPtr<Gtk::CssProvider> monthCss_;
     void load_css(const Gdk::RGBA& color);

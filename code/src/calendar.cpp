@@ -1,7 +1,9 @@
 /*
  * Copyright 2026 Alan Crispin <crispinalan@gmail.com>
  * SPDX-License-Identifier: GPL-2.0-or-later
+ *
  */
+
 #include "calendar.h"
 #include "date_utils.h"
 
@@ -9,8 +11,13 @@
 #include <utility>
 #include <iostream>
 
-
-
+/**
+ * @brief Constructs a Calendar facade over an event repository.
+ * @details Provides a higher-level calendar interface for querying and
+ *          modifying calendar events.
+ *
+ * @param repository Shared pointer to the underlying event repository.
+ */
 Calendar::Calendar(std::shared_ptr<IEventRepository> repo)
 : repository(std::move(repo))
 {
@@ -18,10 +25,16 @@ Calendar::Calendar(std::shared_ptr<IEventRepository> repo)
         throw std::invalid_argument("Calendar repository must not be null.");
 }
 
+/**
+ * @brief Loads calendar data from the underlying repository.
+ * @details Ensures the repository-backed calendar data is available for
+ *          subsequent queries.
+ */
 void Calendar::load()
 {
     repository->load();
 }
+
 
 void Calendar::save() const
 {
@@ -33,18 +46,13 @@ std::vector<Event> Calendar::events() const
     return repository->all_events();
 }
 
-// std::vector<Event> Calendar::eventsForDate(const std::string& date) const
-// {
-//     return repository->events_for_date(date);
-// }
-//
-// bool Calendar::hasEventOnDate(const std::string& date) const
-// {
-//
-//     //std::cerr << "DEBUG Calendar::hasEventOnDate: Grid date: [" << date << "]\n";
-//     return repository->has_event_on_date(date);
-// }
-
+/**
+ * @brief Returns all events for a specific date.
+ * @details Queries the calendar for events associated with the supplied date.
+ *
+ * @param date Calendar date in `YYYY-MM-DD` format.
+ * @return A list of events occurring on the given date.
+ */
 std::vector<Event> Calendar::eventsForDate(const std::string& date) const
 {
     if (!date_utils::isValidDate(date))
@@ -70,12 +78,25 @@ std::vector<Event> Calendar::eventsForDate(const std::string& date) const
     return matches;
 }
 
+/**
+ * @brief Checks whether a date contains at least one event.
+ * @details Used for visual highlighting of event days in the calendar grid.
+ *
+ * @param date Calendar date in `YYYY-MM-DD` format.
+ * @return `true` if the date has at least one event, `false` otherwise.
+ */
 bool Calendar::hasEventOnDate(const std::string& date) const
 {
     return !eventsForDate(date).empty();
 }
 
-
+/**
+ * @brief Adds a new event to the calendar.
+ * @details Stores a new event through the underlying repository or calendar
+ *          storage layer.
+ *
+ * @param event The event to add.
+ */
 void Calendar::addEvent(const Event& event)
 {
     // At the start of Calendar::addEvent:
@@ -91,7 +112,14 @@ void Calendar::addEvent(const Event& event)
     repository->add_event(event);
 }
 
-
+/**
+ * @brief Updates an existing calendar event.
+ * @details Applies changes from an updated event back onto the original event
+ *          and persists the result.
+ *
+ * @param originalEvent The original event before modification.
+ * @param updatedEvent The event containing the updated values.
+ */
 void Calendar::updateEvent(const Event& original, const Event& updated)
 {
     if (updated.summary.empty())
@@ -104,7 +132,13 @@ void Calendar::updateEvent(const Event& original, const Event& updated)
         throw std::runtime_error("The selected event could not be found for editing.");
 }
 
-
+/**
+ * @brief Removes an event from the calendar.
+ * @details Deletes the supplied event from the calendar data.
+ *
+ * @param event The event to remove.
+ * @return `true` if the event was successfully removed, `false` otherwise.
+ */
 bool Calendar::removeEvent(const Event& event)
 {
     return repository->remove_event(event);

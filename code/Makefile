@@ -15,11 +15,18 @@ SRCS := src/main.cpp \
         src/sql_event_repository.cpp \
         src/new_event_dialog.cpp \
         src/edit_event_dialog.cpp \
+        src/sql_event_repository.cpp  \
+	src/sql_settings_repository.cpp \
+	src/preferences_dialog.cpp \
+	src/information_dialog.cpp \
+	src/diphone.cpp \
+	src/dictionary.cpp \
+	src/synthesizer.cpp \
         src/calendar_window.cpp
 
 OBJS := $(SRCS:.cpp=.o)
 DEPS := $(OBJS:.o=.d)
-TARGET := speakcalendar
+TARGET := speakencal
 
 .PHONY: all clean
 

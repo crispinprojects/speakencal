@@ -2,6 +2,25 @@
  * Copyright 2026 Alan Crispin <crispinalan@gmail.com>
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
+/**
+ * @file new_event_dialog.cpp
+ * @brief Implementation of the New Event dialog.
+ * @details This file implements the modal dialog used to create a new
+ *          calendar event.
+ *
+ * The dialog provides:
+ * - Event title
+ * - Event description
+ * - Event location
+ * - Start and end time
+ * - All-day event option
+ * - Recurrence option
+ * - Validation before saving
+ *
+ * @author Alan Crispin
+ * @date 2026
+ */
 #include "new_event_dialog.h"
 #include "date_utils.h"
 
@@ -10,7 +29,24 @@
 #include <utility>
 #include <cctype>
 
-
+/**
+ * @brief Constructs the New Event dialog.
+ * @details Creates a modal dialog for adding a new calendar event.
+ *
+ * The constructor:
+ * - Sets the dialog title and modal behaviour.
+ * - Adds Cancel and Add buttons.
+ * - Builds the form controls.
+ * - Connects the response signal to `handle_response()`.
+ * - Resets the dialog for the initially selected date.
+ *
+ * @param onSave Callback invoked when the user confirms creation of the event.
+ * @param parent Parent window for the dialog.
+ * @param selectedDate Initial date for the new event, in `YYYY-MM-DD` format.
+ *
+ * @see reset_for_new_event()
+ * @see handle_response()
+ */
 NewEventDialog::NewEventDialog(
     SaveCallback onSave,
     Gtk::Window& parent,
@@ -66,27 +102,46 @@ save_callback(std::move(onSave))
     reset_for_new_event(selectedDate);
 }
 
+/**
+ * @brief Destructor for the NewEventDialog class.
+ * @details Performs default destruction behavior.
+ */
 NewEventDialog::~NewEventDialog() = default;
 
-// void NewEventDialog::set_selected_date(const std::string& date)
-// {
-//     selectedDate = date;
-//     dateLabel.set_text(selectedDate);
-// }
-
+/**
+ * @brief Sets the selected date and resets the dialog for a new event.
+ * @details Updates the selected date and clears all event fields so the dialog
+ *          is ready for entering a new event.
+ *
+ * @param date Calendar date in `YYYY-MM-DD` format.
+ *
+ * @see reset_for_new_event()
+ */
 void NewEventDialog::set_selected_date(const std::string& date)
 {
     reset_for_new_event(date);
 }
 
 
-
+/**
+ * @brief Makes the New Event dialog visible.
+ * @details Shows the dialog and requests that it be presented by the window
+ *          manager.
+ */
 void NewEventDialog::present()
 {
     set_visible(true);
     Gtk::Window::present();
 }
 
+/**
+ * @brief Validates a time string in `HH:MM` format.
+ * @details Checks that the supplied string has exactly the form `HH:MM` and
+ *          that the hour and minute values are within range.
+ *
+ * @param time Time string to validate.
+ * @return `true` if the time is valid, `false` otherwise.
+ */
 bool NewEventDialog::is_valid_time(const std::string& time)
 {
     if (time.size() != 5 || time[2] != ':')
@@ -105,6 +160,17 @@ bool NewEventDialog::is_valid_time(const std::string& time)
     minute >= 0 && minute <= 59;
 }
 
+/**
+ * @brief Resets the dialog contents for a new event.
+ * @details Clears all input fields and restores the default state:
+ * - Selected date is updated.
+ * - Title, description, and location are cleared.
+ * - Start and end times are cleared.
+ * - All-day option is disabled.
+ * - Recurrence is set to `None`.
+ *
+ * @param date Calendar date in `YYYY-MM-DD` format.
+ */
 void NewEventDialog::reset_for_new_event(const std::string& date)
 {
     selectedDate = date;
@@ -124,7 +190,24 @@ void NewEventDialog::reset_for_new_event(const std::string& date)
     recurrenceDropDown.set_selected(0);
 }
 
-
+/**
+ * @brief Handles the dialog response.
+ * @details Processes the user response from the dialog buttons.
+ *
+ * If the response is not `OK`, the dialog is hidden.
+ *
+ * If the response is `OK`:
+ * - The event title is validated.
+ * - For timed events, the start and end times are validated.
+ * - The recurrence type is read from the dropdown.
+ * - The save callback is invoked with the newly created event.
+ * - If saving succeeds, the dialog is hidden.
+ *
+ * @param response GTK response type.
+ *
+ * @see is_valid_time()
+ * @see save_callback
+ */
 void NewEventDialog::handle_response(int response)
 {
     if (response != Gtk::ResponseType::OK)
@@ -146,25 +229,6 @@ void NewEventDialog::handle_response(int response)
         alert->show(*this);
         return;
     }
-
-    // Event event;
-    // event.date = selectedDate;
-    // event.summary = summary;
-    // event.all_day = true;
-
-/*
-    Event event;
-    event.date = selectedDate;
-    event.summary = titleEntry.get_text();
-    //event.description = descriptionView.get_buffer()->get_text();
-    event.description =descriptionEntry.get_text(); //keep it simple entry for now
-    event.location = locationEntry.get_text();
-    event.start_time = startTimeEntry.get_text();
-    event.end_time = endTimeEntry.get_text();
-    event.all_day = allDayCheck.get_active();
-    //event.recurrence_type = recurrenceCombo.get_active_row_number() == 1 ? 1 : 0;*/
-
-
 
     Event event;
     event.date = selectedDate;
@@ -206,5 +270,4 @@ void NewEventDialog::handle_response(int response)
     }
     hide();
 }
-
 

@@ -2,6 +2,26 @@
  * Copyright 2026 Alan Crispin <crispinalan@gmail.com>
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
+
+/**
+ * @file edit_event_dialog.cpp
+ * @brief Implementation of the Edit Event dialog.
+ * @details This file implements the modal dialog used to edit an existing
+ *          calendar event.
+ *
+ * The dialog provides:
+ * - Event date editing
+ * - Event title editing
+ * - Event description editing
+ * - Event location editing
+ * - Start and end time editing
+ * - All-day event option
+ * - Recurrence option
+ * - Validation before saving
+ *
+ * @author Alan Crispin
+ * @date 2026
+ */
 #include "edit_event_dialog.h"
 #include "date_utils.h"
 
@@ -12,6 +32,25 @@
 #include <vector>
 
 
+/**
+ * @brief Constructs the Edit Event dialog.
+ * @details Creates a modal dialog for editing an existing calendar event.
+ *
+ * The constructor:
+ * - Sets the dialog title and modal behaviour.
+ * - Adds Cancel and Save buttons.
+ * - Builds the form controls.
+ * - Connects the all-day checkbox to time sensitivity updates.
+ * - Connects the response signal to `handle_response()`.
+ * - Populates the UI from the initial event.
+ *
+ * @param onSave Callback invoked when the user saves the updated event.
+ * @param parent Parent window for the dialog.
+ * @param initialEvent The event to edit.
+ *
+ * @see populate_ui_from_event()
+ * @see handle_response()
+ */
 EditEventDialog::EditEventDialog(
     SaveCallback onSave,
     Gtk::Window& parent,
@@ -73,24 +112,55 @@ save_callback(std::move(onSave))
     populate_ui_from_event(originalEvent);
 }
 
-
+/**
+ * @brief Destructor for the EditEventDialog class.
+ * @details Performs default destruction behavior.
+ */
 EditEventDialog::~EditEventDialog() = default;
 
-
+/**
+ * @brief Makes the Edit Event dialog visible.
+ * @details Shows the dialog and requests that it be presented by the window
+ *          manager.
+ */
 void EditEventDialog::present()
 {
     set_visible(true);
     Gtk::Window::present();
 }
 
-
+/**
+ * @brief Sets the event to be edited and refreshes the dialog contents.
+ * @details Stores the supplied event as the original event and populates all
+ *          dialog controls from it.
+ *
+ * @param event The event to load into the dialog.
+ *
+ * @see populate_ui_from_event()
+ */
 void EditEventDialog::set_initial_event(const Event& event)
 {
     originalEvent = event;
     populate_ui_from_event(event);
 }
 
-
+/**
+ * @brief Populates the dialog controls from an event.
+ * @details Sets the UI values from the supplied event:
+ * - Date
+ * - Title
+ * - Description
+ * - Location
+ * - Start and end time
+ * - All-day state
+ * - Recurrence type
+ *
+ * If the event is an all-day event, the time fields are cleared.
+ *
+ * @param event The event whose values should be displayed.
+ *
+ * @see update_time_sensitivity()
+ */
 void EditEventDialog::populate_ui_from_event(const Event& event)
 {
     dateEntry.set_text(event.date);
@@ -116,7 +186,15 @@ void EditEventDialog::populate_ui_from_event(const Event& event)
     update_time_sensitivity();
 }
 
-
+/**
+ * @brief Updates the sensitivity of the time entry fields.
+ * @details Enables the start and end time fields when the event is not an
+ *          all-day event, and disables them when it is.
+ *
+ * @see allDayCheck
+ * @see startTimeEntry
+ * @see endTimeEntry
+ */
 void EditEventDialog::update_time_sensitivity()
 {
     const bool timesEnabled = !allDayCheck.get_active();
@@ -125,7 +203,14 @@ void EditEventDialog::update_time_sensitivity()
     endTimeEntry.set_sensitive(timesEnabled);
 }
 
-
+/**
+ * @brief Validates a time string in `HH:MM` format.
+ * @details Checks that the supplied string has exactly the form `HH:MM` and
+ *          that the hour and minute values are within range.
+ *
+ * @param time Time string to validate.
+ * @return `true` if the time is valid, `false` otherwise.
+ */
 bool EditEventDialog::is_valid_time(const std::string& time)
 {
     if (time.size() != 5 || time[2] != ':')
@@ -146,7 +231,28 @@ bool EditEventDialog::is_valid_time(const std::string& time)
     minute >= 0 && minute <= 59;
 }
 
-
+/**
+ * @brief Handles the dialog response.
+ * @details Processes the user response from the dialog buttons.
+ *
+ * If the response is not `OK`, the dialog is hidden.
+ *
+ * If the response is `OK`:
+ * - The save callback is checked.
+ * - The updated event is constructed from the UI values.
+ * - The original event id is preserved.
+ * - All-day events clear the start and end times.
+ * - Timed events validate the start and end times.
+ * - The title and date are validated.
+ * - The recurrence type is read from the dropdown.
+ * - The save callback is invoked with the original and updated events.
+ * - If saving succeeds, the dialog is hidden.
+ *
+ * @param response GTK response type.
+ *
+ * @see is_valid_time()
+ * @see save_callback
+ */
 void EditEventDialog::handle_response(int response)
 {
     if (response != Gtk::ResponseType::OK)

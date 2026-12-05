@@ -6,10 +6,11 @@
 #pragma once
 
 #include "event.h"
+
 #include <memory>
 #include <string>
 #include <vector>
-//interface
+
 class IEventRepository
 {
 public:
@@ -25,10 +26,5 @@ public:
     virtual void add_event(const Event& event) = 0;
     virtual bool update_event(const Event& original, const Event& updated) = 0;
     virtual bool remove_event(const Event& event) = 0;
-
-    //config settings
-    virtual bool get_setting(const std::string& key, std::string& value) const = 0;
-    virtual bool set_setting(const std::string& key, const std::string& value) = 0;
-
-
 };
+
